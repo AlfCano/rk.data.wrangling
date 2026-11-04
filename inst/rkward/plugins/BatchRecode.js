@@ -67,27 +67,32 @@ function preview(){
              if (!is_na_lhs && !lhs.startsWith("\"") && !lhs.startsWith("\'")) lhs = "\"" + lhs + "\"";
           }
 
-          if (out_type == "character") {
+          // CORRECCIÓN: Si entra como caracter, el valor intermedio DEBE ser caracter para que coincida con el default
+          if (in_type == "character" || out_type == "character") {
              if (rhs === "NA") rhs = "NA_character_";
              var is_na_rhs = (rhs === "NA_character_" || rhs === "NA_real_" || rhs === "NA_integer_");
              if (!is_na_rhs && !rhs.startsWith("\"") && !rhs.startsWith("\'")) {
                  rhs = "\"" + rhs + "\"";
              }
+          } else {
+             if (rhs === "NA") rhs = "NA_real_";
           }
           args.push(lhs + " ~ " + rhs);
       }
 
       if (else_mode == "copy") {
-          if (out_type == "character") {
+          if (in_type == "character") {
              args.push(".default = as.character(.)");
           } else {
              args.push(".default = .");
           }
       }
-      else if (else_mode == "na") { args.push(".default = NA"); }
+      else if (else_mode == "na") {
+          args.push(".default = " + ((in_type == "character" || out_type == "character") ? "NA_character_" : "NA_real_"));
+      }
       else if (else_mode == "specific") {
           var def_val = else_custom;
-          if (out_type == "character" && def_val != "NA" && def_val != "NA_character_" && !def_val.startsWith("\"")) {
+          if ((in_type == "character" || out_type == "character") && def_val != "NA" && def_val != "NA_character_" && !def_val.startsWith("\"")) {
               def_val = "\"" + def_val + "\"";
           }
           args.push(".default = " + def_val);
@@ -102,7 +107,13 @@ function preview(){
       }
 
       var func_call = "dplyr::case_match(" + input_wrapper + ", " + match_args + ")";
-      if (as_fac == "1") { func_call = "as.factor(" + func_call + ")"; }
+
+      // CORRECCIÓN FINAL: Forzar conversión según el output deseado
+      if (out_type == "numeric") {
+          func_call = "suppressWarnings(as.numeric(" + func_call + "))";
+      } else if (as_fac == "1") {
+          func_call = "as.factor(" + func_call + ")";
+      }
 
       var final_formula = "~ { .res <- " + func_call + "; attr(.res, \"label\") <- attr(., \"label\"); attr(.res, \".rk.meta\") <- attr(., \".rk.meta\"); .res }";
 
@@ -186,27 +197,32 @@ function calculate(is_preview){
              if (!is_na_lhs && !lhs.startsWith("\"") && !lhs.startsWith("\'")) lhs = "\"" + lhs + "\"";
           }
 
-          if (out_type == "character") {
+          // CORRECCIÓN: Si entra como caracter, el valor intermedio DEBE ser caracter para que coincida con el default
+          if (in_type == "character" || out_type == "character") {
              if (rhs === "NA") rhs = "NA_character_";
              var is_na_rhs = (rhs === "NA_character_" || rhs === "NA_real_" || rhs === "NA_integer_");
              if (!is_na_rhs && !rhs.startsWith("\"") && !rhs.startsWith("\'")) {
                  rhs = "\"" + rhs + "\"";
              }
+          } else {
+             if (rhs === "NA") rhs = "NA_real_";
           }
           args.push(lhs + " ~ " + rhs);
       }
 
       if (else_mode == "copy") {
-          if (out_type == "character") {
+          if (in_type == "character") {
              args.push(".default = as.character(.)");
           } else {
              args.push(".default = .");
           }
       }
-      else if (else_mode == "na") { args.push(".default = NA"); }
+      else if (else_mode == "na") {
+          args.push(".default = " + ((in_type == "character" || out_type == "character") ? "NA_character_" : "NA_real_"));
+      }
       else if (else_mode == "specific") {
           var def_val = else_custom;
-          if (out_type == "character" && def_val != "NA" && def_val != "NA_character_" && !def_val.startsWith("\"")) {
+          if ((in_type == "character" || out_type == "character") && def_val != "NA" && def_val != "NA_character_" && !def_val.startsWith("\"")) {
               def_val = "\"" + def_val + "\"";
           }
           args.push(".default = " + def_val);
@@ -221,7 +237,13 @@ function calculate(is_preview){
       }
 
       var func_call = "dplyr::case_match(" + input_wrapper + ", " + match_args + ")";
-      if (as_fac == "1") { func_call = "as.factor(" + func_call + ")"; }
+
+      // CORRECCIÓN FINAL: Forzar conversión según el output deseado
+      if (out_type == "numeric") {
+          func_call = "suppressWarnings(as.numeric(" + func_call + "))";
+      } else if (as_fac == "1") {
+          func_call = "as.factor(" + func_call + ")";
+      }
 
       var final_formula = "~ { .res <- " + func_call + "; attr(.res, \"label\") <- attr(., \"label\"); attr(.res, \".rk.meta\") <- attr(., \".rk.meta\"); .res }";
 
