@@ -1,6 +1,6 @@
 # rk.data.wrangling: Tidy Data Manipulation for RKWard
 
-![Version](https://img.shields.io/badge/Version-0.1.6-blue.svg)
+![Version](https://img.shields.io/badge/Version-0.1.7-blue.svg)
 ![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![RKWard](https://img.shields.io/badge/Platform-RKWard-green)
 [![R Linter](https://github.com/AlfCano/rk.data.wrangling/actions/workflows/lintr.yml/badge.svg)](https://github.com/AlfCano/rk.data.wrangling/actions/workflows/lintr.yml)
@@ -29,6 +29,12 @@
 *   **Safety:** Explicit control over Missing Value removal (`na.rm`).
 
 ---
+
+## 🚀 What's New in Version 0.1.7
+
+*   **Robust Type Conversion in Batch Recode:** Fixed an issue where converting Factor/Character variables into Numeric outputs caused `dplyr::case_match` to crash due to strict type-matching rules.
+*   **Smart NA Handling:** The plugin now dynamically routes `NA` values to their correct underlying types (`NA_character_` or `NA_real_`), preventing silent failures when keeping original unmatched values.
+*   **Safe Numeric Coercion:** String-to-numeric recodes now safely suppress unavoidable coercion warnings while flawlessly retaining your IPUMS/RKWard metadata labels.
 
 ## 🚀 What's New in Version 0.1.6
 
