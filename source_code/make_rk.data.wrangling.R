@@ -6,7 +6,7 @@ local({
   rkwarddev.required("0.08-1")
 
   plugin_name <- "rk.data.wrangling"
-  plugin_ver <- "0.1.7"
+  plugin_ver <- "0.1.8"
 
   package_about <- rk.XML.about(
     name = plugin_name,
@@ -187,8 +187,7 @@ local({
       "Output Options" = rk.XML.col(rc_out_type, rc_suffix, rc_as_factor, rk.XML.stretch(), rc_preview, rc_preview_note, rc_save)
   )))
 
-  # --- REEMPLAZA TODA ESTA FUNCIÓN ---
-  # --- REEMPLAZA TODA ESTA FUNCIÓN ---
+
   js_gen_rc <- function(is_preview) {
     paste0(js_common_helper, '
       var vars = getCol("vars_rc");
@@ -299,8 +298,40 @@ local({
   # =========================================================================================
   cp_selector <- rk.XML.varselector(id.name = "sel_cp")
   cp_vars <- rk.XML.varslot(label = "Items to aggregate", source = "sel_cp", multi = TRUE, required = TRUE, id.name = "vars_cp")
-  cp_method <- rk.XML.dropdown(label = "Aggregation Method", id.name = "method_cp", options = list("Mean (Average)" = list(val = "rowMeans", chk = TRUE), "Sum (Total)" = list(val = "rowSums"), "Median" = list(val = "median"), "Minimum" = list(val = "pmin"), "Maximum" = list(val = "pmax"), "Standard Deviation (SD)" = list(val = "sd"), "Variance" = list(val = "var"), "Count (N valid)" = list(val = "count")))
+  cp_method <- rk.XML.dropdown(label = "Aggregation Method", id.name = "method_cp", options = list(
+    "Mean (Average)" = list(val = "rowMeans", chk = TRUE),
+    "Sum (Total)" = list(val = "rowSums"),
+    "Median" = list(val = "median"),
+    "Minimum" = list(val = "pmin"),
+    "Maximum" = list(val = "pmax"),
+    "Range (Max - Min)" = list(val = "range"),
+    "Interquartile Range (IQR)" = list(val = "iqr"),
+    "Standard Deviation (SD)" = list(val = "sd"),
+    "Variance" = list(val = "var"),
+    "Coefficient of Variation (SD / Mean)" = list(val = "cv"),
+    "Geometric Mean" = list(val = "gmean"),
+    "Product" = list(val = "prod"),
+    "Count (N valid)" = list(val = "count"),
+    "Count Missing (N NAs)" = list(val = "count_na"),
+    "Proportion Valid (0 to 1)" = list(val = "prop_valid"),
+    "First Non-Missing (coalesce)" = list(val = "coalesce"),
+    "Custom row function..." = list(val = "custom")
+  ))
   cp_na <- rk.XML.cbox(label = "Remove NAs (na.rm = TRUE)", value = "1", chk = TRUE, id.name = "na_cp")
+
+  cp_cust_input <- rk.XML.input(
+    label = "Custom function (x = row vector)",
+    initial = "function(x) mean(x, trim = 0.1, na.rm = TRUE)",
+    id.name = "cust_cp"
+  )
+  cp_cust_note <- rk.XML.text("<i>Examples: <code>function(x) sum(x &gt;= 4, na.rm = TRUE)</code> or <code>function(x) weighted.mean(x, c(0.6, 0.4), na.rm = TRUE)</code></i>")
+  cp_cust_frame <- rk.XML.frame(cp_cust_input, cp_cust_note, label = "Custom Row Function", id.name = "frm_cp_cust")
+
+  cp_logic <- rk.XML.logic(
+    cp_is_custom <- rk.XML.convert(sources = list(string = cp_method), mode = c(equals = "custom"), id.name = "cp_is_custom"),
+    rk.XML.connect(governor = cp_is_custom, client = cp_cust_frame, set = "visible")
+  )
+
   cp_newname <- rk.XML.input(label = "Name of new variable", initial = "new_score", required = TRUE, id.name = "name_cp")
   cp_append <- rk.XML.cbox(label = "Append to original dataset", value = "1", chk = TRUE, id.name = "append_cp")
 
@@ -310,7 +341,7 @@ local({
 
   cp_dialog <- rk.XML.dialog(label = "Create Composite Score", child = rk.XML.tabbook(tabs = list(
       "Variable Selection" = rk.XML.row(rk.XML.col(cp_selector), rk.XML.col(cp_vars, rk.XML.stretch())),
-      "Settings" = rk.XML.col(cp_method, cp_na, rk.XML.stretch()),
+      "Settings" = rk.XML.col(cp_method, cp_na, cp_cust_frame, rk.XML.stretch()),
       "Output Options" = rk.XML.col(cp_newname, cp_append, rk.XML.stretch(), cp_preview, cp_preview_note, cp_save)
   )))
 
@@ -318,6 +349,7 @@ local({
     paste0(js_common_helper, '
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
+      var safe_vars = vars.map(function(v) { return "\\`" + v + "\\`"; });
       var raw_vars = getValue("vars_cp");
       var df_name = getDfName(raw_vars);
       var input_df = df_name;
@@ -329,29 +361,48 @@ local({
 
       var method = getValue("method_cp");
       var newname = getValue("name_cp");
+      var safe_newname = "\\`" + newname + "\\`";
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
       var append = getValue("append_cp");
-      var vars_str = "dplyr::pick(c(" + vars.join(", ") + "))";
+      var cust_fn = getValue("cust_cp");
+      var vars_str = "dplyr::pick(c(" + safe_vars.join(", ") + "))";
       var calc_code = "";
-      var save_name = getValue("save_cp");
 
       if (method == "rowMeans") { calc_code = "rowMeans(" + vars_str + ", na.rm = " + na_arg + ")"; }
       else if (method == "rowSums") { calc_code = "rowSums(" + vars_str + ", na.rm = " + na_arg + ")"; }
       else if (method == "pmin") { calc_code = "do.call(pmin, c(" + vars_str + ", list(na.rm = " + na_arg + ")))"; }
       else if (method == "pmax") { calc_code = "do.call(pmax, c(" + vars_str + ", list(na.rm = " + na_arg + ")))"; }
+      else if (method == "range") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) if (all(is.na(x)) || (!" + na_arg + " && any(is.na(x)))) NA_real_ else max(x, na.rm = TRUE) - min(x, na.rm = TRUE))";
+      }
+      else if (method == "iqr") { calc_code = "apply(" + vars_str + ", 1, IQR, na.rm = " + na_arg + ")"; }
       else if (method == "sd") { calc_code = "apply(" + vars_str + ", 1, sd, na.rm = " + na_arg + ")"; }
       else if (method == "median") { calc_code = "apply(" + vars_str + ", 1, median, na.rm = " + na_arg + ")"; }
       else if (method == "var") { calc_code = "apply(" + vars_str + ", 1, var, na.rm = " + na_arg + ")"; }
+      else if (method == "cv") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) { m <- mean(x, na.rm = " + na_arg + "); if (is.na(m) || m == 0) NA_real_ else sd(x, na.rm = " + na_arg + ") / m })";
+      }
+      else if (method == "gmean") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) if (any(x <= 0, na.rm = TRUE)) NA_real_ else exp(mean(log(x), na.rm = " + na_arg + ")))";
+      }
+      else if (method == "prod") { calc_code = "apply(" + vars_str + ", 1, prod, na.rm = " + na_arg + ")"; }
       else if (method == "count") { calc_code = "rowSums(!is.na(" + vars_str + "))"; }
+      else if (method == "count_na") { calc_code = "rowSums(is.na(" + vars_str + "))"; }
+      else if (method == "prop_valid") { calc_code = "rowMeans(!is.na(" + vars_str + "))"; }
+      else if (method == "coalesce") { calc_code = "do.call(dplyr::coalesce, as.list(" + vars_str + "))"; }
+      else if (method == "custom") {
+        if (!cust_fn) return;
+        calc_code = "apply(" + vars_str + ", 1, " + cust_fn + ")";
+      }
 
       ', if(is_preview) '
-      echo("preview_data <- " + input_df + " %>% dplyr::mutate(" + newname + " = " + calc_code + ")\\n");
+      echo("preview_data <- " + input_df + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\\n");
       ' else '
       if (append == "1") {
-          echo("data_score <- " + input_df + " %>% dplyr::mutate(" + newname + " = " + calc_code + ")\\n");
+          echo("data_score <- " + input_df + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\\n");
       } else {
-          echo("data_score <- " + input_df + " %>% dplyr::transmute(" + newname + " = " + calc_code + ")\\n");
+          echo("data_score <- " + input_df + " %>% dplyr::transmute(" + safe_newname + " = " + calc_code + ")\\n");
       }
       '
     )
@@ -369,7 +420,8 @@ local({
   # =========================================================================================
 
   comp_recode <- rk.plugin.component("Batch Recode", xml = list(dialog = rc_dialog), js = list(require = c("dplyr"), calculate = js_gen_rc(FALSE), preview = js_gen_rc(TRUE), printout = js_print_rc), hierarchy = list("data", "Data Wrangling"), rkh = list(summary = rk.rkh.summary("Recode multiple variables using a grid of Old/New values.")))
-  comp_composite <- rk.plugin.component("Create Composite Score", xml = list(dialog = cp_dialog), js = list(require = c("dplyr"), calculate = js_gen_cp(FALSE), preview = js_gen_cp(TRUE), printout = js_print_cp), hierarchy = list("data", "Data Wrangling"), rkh = list(summary = rk.rkh.summary("Calculate row-wise scores (Mean/Sum) from multiple variables.")))
+
+  comp_composite <- rk.plugin.component("Create Composite Score", xml = list(dialog = cp_dialog, logic = cp_logic), js = list(require = c("dplyr"), calculate = js_gen_cp(FALSE), preview = js_gen_cp(TRUE), printout = js_print_cp), hierarchy = list("data", "Data Wrangling"), rkh = list(summary = rk.rkh.summary("Calculate row-wise scores (Mean/Sum/Custom) from multiple variables.")))
 
   rk.plugin.skeleton(
     about = package_about,

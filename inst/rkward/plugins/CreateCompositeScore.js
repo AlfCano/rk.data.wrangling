@@ -31,6 +31,7 @@ function preview(){
   
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
+      var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
       var raw_vars = getValue("vars_cp");
       var df_name = getDfName(raw_vars);
       var input_df = df_name;
@@ -42,24 +43,43 @@ function preview(){
 
       var method = getValue("method_cp");
       var newname = getValue("name_cp");
+      var safe_newname = "\`" + newname + "\`";
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
       var append = getValue("append_cp");
-      var vars_str = "dplyr::pick(c(" + vars.join(", ") + "))";
+      var cust_fn = getValue("cust_cp");
+      var vars_str = "dplyr::pick(c(" + safe_vars.join(", ") + "))";
       var calc_code = "";
-      var save_name = getValue("save_cp");
 
       if (method == "rowMeans") { calc_code = "rowMeans(" + vars_str + ", na.rm = " + na_arg + ")"; }
       else if (method == "rowSums") { calc_code = "rowSums(" + vars_str + ", na.rm = " + na_arg + ")"; }
       else if (method == "pmin") { calc_code = "do.call(pmin, c(" + vars_str + ", list(na.rm = " + na_arg + ")))"; }
       else if (method == "pmax") { calc_code = "do.call(pmax, c(" + vars_str + ", list(na.rm = " + na_arg + ")))"; }
+      else if (method == "range") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) if (all(is.na(x)) || (!" + na_arg + " && any(is.na(x)))) NA_real_ else max(x, na.rm = TRUE) - min(x, na.rm = TRUE))";
+      }
+      else if (method == "iqr") { calc_code = "apply(" + vars_str + ", 1, IQR, na.rm = " + na_arg + ")"; }
       else if (method == "sd") { calc_code = "apply(" + vars_str + ", 1, sd, na.rm = " + na_arg + ")"; }
       else if (method == "median") { calc_code = "apply(" + vars_str + ", 1, median, na.rm = " + na_arg + ")"; }
       else if (method == "var") { calc_code = "apply(" + vars_str + ", 1, var, na.rm = " + na_arg + ")"; }
+      else if (method == "cv") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) { m <- mean(x, na.rm = " + na_arg + "); if (is.na(m) || m == 0) NA_real_ else sd(x, na.rm = " + na_arg + ") / m })";
+      }
+      else if (method == "gmean") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) if (any(x <= 0, na.rm = TRUE)) NA_real_ else exp(mean(log(x), na.rm = " + na_arg + ")))";
+      }
+      else if (method == "prod") { calc_code = "apply(" + vars_str + ", 1, prod, na.rm = " + na_arg + ")"; }
       else if (method == "count") { calc_code = "rowSums(!is.na(" + vars_str + "))"; }
+      else if (method == "count_na") { calc_code = "rowSums(is.na(" + vars_str + "))"; }
+      else if (method == "prop_valid") { calc_code = "rowMeans(!is.na(" + vars_str + "))"; }
+      else if (method == "coalesce") { calc_code = "do.call(dplyr::coalesce, as.list(" + vars_str + "))"; }
+      else if (method == "custom") {
+        if (!cust_fn) return;
+        calc_code = "apply(" + vars_str + ", 1, " + cust_fn + ")";
+      }
 
       
-      echo("preview_data <- " + input_df + " %>% dplyr::mutate(" + newname + " = " + calc_code + ")\n");
+      echo("preview_data <- " + input_df + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\n");
       
 }
 
@@ -106,6 +126,7 @@ function calculate(is_preview){
   
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
+      var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
       var raw_vars = getValue("vars_cp");
       var df_name = getDfName(raw_vars);
       var input_df = df_name;
@@ -114,27 +135,46 @@ function calculate(is_preview){
 
       var method = getValue("method_cp");
       var newname = getValue("name_cp");
+      var safe_newname = "\`" + newname + "\`";
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
       var append = getValue("append_cp");
-      var vars_str = "dplyr::pick(c(" + vars.join(", ") + "))";
+      var cust_fn = getValue("cust_cp");
+      var vars_str = "dplyr::pick(c(" + safe_vars.join(", ") + "))";
       var calc_code = "";
-      var save_name = getValue("save_cp");
 
       if (method == "rowMeans") { calc_code = "rowMeans(" + vars_str + ", na.rm = " + na_arg + ")"; }
       else if (method == "rowSums") { calc_code = "rowSums(" + vars_str + ", na.rm = " + na_arg + ")"; }
       else if (method == "pmin") { calc_code = "do.call(pmin, c(" + vars_str + ", list(na.rm = " + na_arg + ")))"; }
       else if (method == "pmax") { calc_code = "do.call(pmax, c(" + vars_str + ", list(na.rm = " + na_arg + ")))"; }
+      else if (method == "range") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) if (all(is.na(x)) || (!" + na_arg + " && any(is.na(x)))) NA_real_ else max(x, na.rm = TRUE) - min(x, na.rm = TRUE))";
+      }
+      else if (method == "iqr") { calc_code = "apply(" + vars_str + ", 1, IQR, na.rm = " + na_arg + ")"; }
       else if (method == "sd") { calc_code = "apply(" + vars_str + ", 1, sd, na.rm = " + na_arg + ")"; }
       else if (method == "median") { calc_code = "apply(" + vars_str + ", 1, median, na.rm = " + na_arg + ")"; }
       else if (method == "var") { calc_code = "apply(" + vars_str + ", 1, var, na.rm = " + na_arg + ")"; }
+      else if (method == "cv") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) { m <- mean(x, na.rm = " + na_arg + "); if (is.na(m) || m == 0) NA_real_ else sd(x, na.rm = " + na_arg + ") / m })";
+      }
+      else if (method == "gmean") {
+        calc_code = "apply(" + vars_str + ", 1, function(x) if (any(x <= 0, na.rm = TRUE)) NA_real_ else exp(mean(log(x), na.rm = " + na_arg + ")))";
+      }
+      else if (method == "prod") { calc_code = "apply(" + vars_str + ", 1, prod, na.rm = " + na_arg + ")"; }
       else if (method == "count") { calc_code = "rowSums(!is.na(" + vars_str + "))"; }
+      else if (method == "count_na") { calc_code = "rowSums(is.na(" + vars_str + "))"; }
+      else if (method == "prop_valid") { calc_code = "rowMeans(!is.na(" + vars_str + "))"; }
+      else if (method == "coalesce") { calc_code = "do.call(dplyr::coalesce, as.list(" + vars_str + "))"; }
+      else if (method == "custom") {
+        if (!cust_fn) return;
+        calc_code = "apply(" + vars_str + ", 1, " + cust_fn + ")";
+      }
 
       
       if (append == "1") {
-          echo("data_score <- " + input_df + " %>% dplyr::mutate(" + newname + " = " + calc_code + ")\n");
+          echo("data_score <- " + input_df + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\n");
       } else {
-          echo("data_score <- " + input_df + " %>% dplyr::transmute(" + newname + " = " + calc_code + ")\n");
+          echo("data_score <- " + input_df + " %>% dplyr::transmute(" + safe_newname + " = " + calc_code + ")\n");
       }
       
 }

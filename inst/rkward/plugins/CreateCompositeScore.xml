@@ -11,12 +11,8 @@
 		</dependencies>
 	-->
 	<logic>
-		<!--
-			<convert id="!edit!" sources="!edit!" mode="equals" standard="!edit!" />
-		-->
-		<!--
-			<connect governor="!edit!.state" client="!edit!.enabled" />
-		-->
+		<convert id="cp_is_custom" sources="method_cp.string" mode="equals" standard="custom" />
+		<connect governor="cp_is_custom" client="frm_cp_cust.visible" />
 	</logic>
 	<dialog label="Create Composite Score">
 		<tabbook>
@@ -39,11 +35,35 @@
 						<option label="Median" value="median" />
 						<option label="Minimum" value="pmin" />
 						<option label="Maximum" value="pmax" />
+						<option label="Range (Max - Min)" value="range" />
+						<option label="Interquartile Range (IQR)" value="iqr" />
 						<option label="Standard Deviation (SD)" value="sd" />
 						<option label="Variance" value="var" />
+						<option label="Coefficient of Variation (SD / Mean)" value="cv" />
+						<option label="Geometric Mean" value="gmean" />
+						<option label="Product" value="prod" />
 						<option label="Count (N valid)" value="count" />
+						<option label="Count Missing (N NAs)" value="count_na" />
+						<option label="Proportion Valid (0 to 1)" value="prop_valid" />
+						<option label="First Non-Missing (coalesce)" value="coalesce" />
+						<option label="Custom row function..." value="custom" />
 					</dropdown>
 					<checkbox id="na_cp" label="Remove NAs (na.rm = TRUE)" value="1" checked="true" />
+					<frame label="Custom Row Function" id="frm_cp_cust">
+						<input label="Custom function (x = row vector)" id="cust_cp" initial="function(x) mean(x, trim = 0.1, na.rm = TRUE)" />
+						<text id="txt_iE4TRUE0">
+							<i>
+								Examples:
+								<code>
+									function(x) sum(x &gt;= 4, na.rm = TRUE)
+								</code>
+								or
+								<code>
+									function(x) weighted.mean(x, c(0.6, 0.4), na.rm = TRUE)
+								</code>
+							</i>
+						</text>
+					</frame>
 					<stretch />
 				</column>
 			</tab>

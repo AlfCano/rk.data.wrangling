@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: rk.data.wrangling 0.1.4\n"
+"Project-Id-Version: rk.data.wrangling 0.1.8\n"
 "Report-Msgid-Bugs-To: https://mail.kde.org/mailman/listinfo/kde-i18n-doc\n"
 "POT-Creation-Date: 2026-01-05 12:00+0000\n"
 "PO-Revision-Date: 2026-01-05 12:00+0000\n"
@@ -228,3 +228,69 @@ msgstr "Calculer des scores par ligne (Moyenne/Somme) à partir de plusieurs var
 
 msgid "<b>Important note:</b> To set values as missing, type <b>NA</b> (uppercase, no quotes) in the <i>New Value</i> column."
 msgstr "<b>Note importante :</b> Pour définir des valeurs comme manquantes, tapez <b>NA</b> (en majuscules, sans guillemets) dans la colonne <i>New Value</i>."
+
+msgid "data"
+msgstr "Données"
+
+msgid "Data Wrangling"
+msgstr "Manipulation de Données"
+
+msgid "Batch Transform"
+msgstr "Transformation par Lot"
+
+msgid "Batch Recode"
+msgstr "Recodage par Lot"
+
+msgid "Old Value"
+msgstr "Ancienne Valeur"
+
+msgid "New Value"
+msgstr "Nouvelle Valeur"
+
+msgid "Median"
+msgstr "Médiane"
+
+msgid "Standard Deviation (SD)"
+msgstr "Écart-type (ET)"
+
+msgid "Variance"
+msgstr "Variance"
+
+msgid "Range (Max - Min)"
+msgstr "Étendue (Max - Min)"
+
+msgid "Interquartile Range (IQR)"
+msgstr "Écart Interquartile (IQR)"
+
+msgid "Coefficient of Variation (SD / Mean)"
+msgstr "Coefficient de Variation (ET / Moyenne)"
+
+msgid "Geometric Mean"
+msgstr "Moyenne Géométrique"
+
+msgid "Product"
+msgstr "Produit"
+
+msgid "Count Missing (N NAs)"
+msgstr "Nombre de Manquants (N NA)"
+
+msgid "Proportion Valid (0 to 1)"
+msgstr "Proportion Valide (0 à 1)"
+
+msgid "First Non-Missing (coalesce)"
+msgstr "Premier Non-Manquant (coalesce)"
+
+msgid "Custom row function..."
+msgstr "Fonction personnalisée par ligne..."
+
+msgid "Custom function (x = row vector)"
+msgstr "Fonction personnalisée (x = vecteur de ligne)"
+
+msgid "Custom Row Function"
+msgstr "Fonction Personnalisée par Ligne"
+
+msgid "<i>Examples: <code>function(x) sum(x >= 4, na.rm = TRUE)</code> or <code>function(x) weighted.mean(x, c(0.6, 0.4), na.rm = TRUE)</code></i>"
+msgstr "<i>Exemples : <code>function(x) sum(x >= 4, na.rm = TRUE)</code> ou <code>function(x) weighted.mean(x, c(0.6, 0.4), na.rm = TRUE)</code></i>"
+
+msgid "Calculate row-wise scores (Mean/Sum/Custom) from multiple variables."
+msgstr "Calculer des scores par ligne (Moyenne/Somme/Personnalisé) à partir de plusieurs variables."

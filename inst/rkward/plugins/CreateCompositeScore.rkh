@@ -8,7 +8,7 @@
 		Create Composite Score
 	</title>
 	<summary>
-		Calculate row-wise scores (Mean/Sum) from multiple variables.
+		Calculate row-wise scores (Mean/Sum/Custom) from multiple variables.
 	</summary>
 	<usage>
 	</usage>
@@ -25,6 +25,9 @@
 		<setting id="method_cp">
 		</setting>
 		<setting id="na_cp">
+		</setting>
+		<caption id="frm_cp_cust" />
+		<setting id="cust_cp">
 		</setting>
 		<caption id="tab_OtptOptn" />
 		<setting id="name_cp">

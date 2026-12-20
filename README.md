@@ -1,136 +1,154 @@
 # rk.data.wrangling: Tidy Data Manipulation for RKWard
 
-![Version](https://img.shields.io/badge/Version-0.1.7-blue.svg)
-![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Version](https://img.shields.io/badge/Version-0.1.8-blue.svg)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 ![RKWard](https://img.shields.io/badge/Platform-RKWard-green)
 [![R Linter](https://github.com/AlfCano/rk.data.wrangling/actions/workflows/lintr.yml/badge.svg)](https://github.com/AlfCano/rk.data.wrangling/actions/workflows/lintr.yml)
+![AI Gemini](https://img.shields.io/badge/AI-Gemini-4285F4?logo=googlegemini&logoColor=white)
 
-**rk.data.wrangling** brings modern, "tidy" data manipulation tools to the RKWard GUI. It provides a user-friendly interface for the powerful `dplyr` package, allowing users to perform complex batch operations—transformations, recoding, and scoring—on multiple variables simultaneously without writing complex code.
+**rk.data.wrangling** brings modern, tidy data manipulation workflows to the RKWard GUI. Powered by `dplyr`, it enables users to perform batch transformations, multi-variable recoding, and row-wise composite scoring through intuitive point-and-click dialogs—generating clean, standard `dplyr` code without requiring manual scripting.
+
+---
+
+## 🚀 What's New in Version 0.1.8
+
+*   **Expanded Composite Score Methods:** Added nine new row-wise aggregation options to *Create Composite Score*, including Range (`Max - Min`), Interquartile Range (`IQR`), Coefficient of Variation (`SD / Mean`), Geometric Mean, Product, Count Missing (`N NAs`), Proportion Valid (`0 to 1`), and First Non-Missing (`dplyr::coalesce`).
+*   **Custom Row-Wise Functions:** Added a `"Custom row function..."` mode (via `apply(..., 1, ...)`, where `x` represents each row's vector of selected items) for custom rules such as threshold counts (`function(x) sum(x >= 4, na.rm = TRUE)`) or weighted averages.
+*   **Dynamic Settings UI:** Connected `rk.XML.logic` (`rk.XML.convert` / `rk.XML.connect`) so the custom function input and examples stay hidden until `"Custom row function..."` is selected.
+*   **Backtick Name Safety:** Added backtick quoting around selected items and the output variable name in *Create Composite Score* to safely handle column names with spaces or special characters.
+
+<details>
+<summary>📜 Previous Release Notes (v0.1.1 – v0.1.7)</summary>
+
+*   **v0.1.7:** Robust factor/character-to-numeric coercion in *Batch Recode*, smart `NA` type routing (`NA_character_` / `NA_real_`), and suppressed harmless coercion warnings while keeping `label` / `.rk.meta` attributes.
+*   **v0.1.6:** Fixed a JS `ReferenceError` and restored `dplyr::group_by()` / `ungroup()` support in *Batch Transform*; cleaned duplicated code blocks.
+*   **v0.1.5:** Preserved `label` and `.rk.meta` variable attributes across recoding and factor conversions.
+*   **v0.1.4:** Wrapped all variable names in backticks (`` ` ``) to support reserved symbols (e.g., `filter_$`), smart `NA` string handling in *Batch Recode*, and localized missing-value guidance.
+*   **v0.1.3:** Resolved strict `dplyr::case_match()` type errors when recoding factor variables.
+*   **v0.1.2:** Fixed object escaping for complex paths (e.g., `survey_list[["score"]]`) in *Create Composite Score* and separated internal vs. user output names.
+*   **v0.1.1:** Added support for variable names with spaces/special characters and mixed text/numeric inputs in the recode grid.
+
+</details>
 
 ---
 
 ## ✨ Features
 
 ### 1. Batch Transform Variables
-*   **Multi-Column Operations:** Apply functions like Log, Exponential, Z-score (`scale`), or custom formulas to $N$ variables instantly using `dplyr::across()`.
-*   **Grouped Calculations:** Automatically calculate statistics *per group* (e.g., group means) and append them to the dataset.
-*   **Smart Naming:** Customize output variable names using glue syntax (e.g., `{.col}_{.fn}` -> `variable_mean`).
-*   **NA Handling:** Toggle `na.rm` with a single click.
+*   **Multi-Column Operations:** Apply built-in functions (`log`, `log10`, `exp`, `sqrt`, `abs`, `scale`, `mean`, `median`, `sum`, `sd`, `var`, `min`, `max`, `as.numeric`, `as.factor`) or custom functions (`function(x) ...`) across multiple variables simultaneously using `dplyr::across()`.
+*   **Grouped Calculations:** Optionally compute statistics per group (`dplyr::group_by()`) and append them back to the dataset.
+*   **Smart Naming:** Customize output names with glue syntax (`{.col}_{.fn}`), or leave empty to overwrite original columns inside the saved data frame.
+*   **NA Handling:** Toggle `na.rm = TRUE` for summary functions with one click.
 
 ### 2. Batch Recode Variables
-*   **Spreadsheet Interface:** Define recoding rules ("Old Value" -> "New Value") in a clean grid.
-*   **Type Safety:** Strict handling of Numeric vs. Character/Factor types to prevent R errors.
-*   **Default Behavior:** Choose how to handle unmatched values: Copy original, set to NA, or use a specific fallback value.
-*   **Output Control:** Convert results to Factors automatically and add suffixes to prevent overwriting raw data.
+*   **Spreadsheet Mapping Grid:** Define recoding rules (`Old Value` -> `New Value`) in an interactive matrix.
+*   **Type-Safe `case_match()` Engine:** Handles Numeric/Integer and Character/Factor inputs and outputs cleanly, including explicit `NA` matching and conversion.
+*   **Fallback Behavior:** Choose what happens to unmatched values: copy originals, set to `NA`, or assign a custom fallback value.
+*   **Metadata Preservation:** Automatically retains RKWard `.rk.meta` and `label` attributes on recoded columns.
 
 ### 3. Create Composite Score
-*   **Row-wise Aggregation:** Calculate scores for each subject/row based on a selection of items (e.g., survey scales).
-*   **Methods:** Supports Mean (`rowMeans`), Sum (`rowSums`), Median, SD, Variance, Min/Max, and Valid Count.
-*   **Safety:** Explicit control over Missing Value removal (`na.rm`).
-
----
-
-## 🚀 What's New in Version 0.1.7
-
-*   **Robust Type Conversion in Batch Recode:** Fixed an issue where converting Factor/Character variables into Numeric outputs caused `dplyr::case_match` to crash due to strict type-matching rules.
-*   **Smart NA Handling:** The plugin now dynamically routes `NA` values to their correct underlying types (`NA_character_` or `NA_real_`), preventing silent failures when keeping original unmatched values.
-*   **Safe Numeric Coercion:** String-to-numeric recodes now safely suppress unavoidable coercion warnings while flawlessly retaining your IPUMS/RKWard metadata labels.
-
-## 🚀 What's New in Version 0.1.6
-
-*   **Batch Transform Bug Fix:** Fixed a critical JavaScript `ReferenceError` (`func_call is not defined`) that prevented R code generation in the Batch Transform component.
-*   **Grouped Operations Restored:** Resolved an issue where grouped calculations (`dplyr::group_by` and `ungroup`) were accidentally dropped from the generated script. Grouped batch transformations now work perfectly.
-*   **Internal Cleanup:** Removed duplicated code blocks in the Batch Recode JS generator to improve plugin stability and execution speed.
-
-## 🚀 What's New in Version 0.1.5
-
-*   **Attribute & Label Preservation:** Fixed an issue where recoding or coercing variables to factors destroyed their metadata. The generated R code now uses a safe wrapper that automatically preserves `label` and `.rk.meta` attributes, ensuring your dataset remains properly documented within the RKWard environment.
-
-## 🚀 What's New in Version 0.1.4
-
-*   **Extreme Variable Name Safety:** Fixed a critical bug where variables containing reserved R symbols (like `$`, e.g., `filter_$`) would break the generated script. All variable names are now safely wrapped in backticks (`` ` ``) during code generation.
-*   **Smart `NA` Handling in Recode:** The plugin now automatically detects `NA` text inputs and intelligently translates them to `NA_character_` when the output type is Character/Factor, preventing strict type-matching errors in `dplyr::case_match`.
-*   **UI Enhancements:** Added explicit on-screen instructions in the Batch Recode dialog for setting missing values (fully translatable across all supported languages).
-
-## 🚀 What's New in Version 0.1.3
-
-*   **Recode Fix for Factors:** Resolved a strict type error in `dplyr::case_match` when recoding Factor variables. The plugin now automatically handles the necessary type conversions (to character) when defining text-based rules, preventing "loss of generality" errors during batch recoding.
-
-## 🚀 What's New in Version 0.1.2
-
-This maintenance release focuses on stability and code generation accuracy:
-
-*   **Composite Score Fix:** Resolved a syntax error in the "Create Composite Score" component that occurred when saving results to complex object paths (e.g., `survey_list[["score"]]`). The generated R code now correctly escapes these names.
-*   **Internal Stability:** Enforced strict separation between internal calculation variables and user-defined output names across all components, preventing potential naming collisions.
-
-## 🚀 What's New in Version 0.1.1
-
-*   **Robust Variable Handling:** Fixed issues where variables with spaces or special characters (e.g., `Mucha confianza`) caused syntax errors. Variable names are now correctly quoted in generated R code.
-*   **Complex Object Output:** Fixed bugs when saving results to complex object paths. Quotes in object names are now properly escaped.
-*   **Recode Matrix Improvements:** The spreadsheet interface for recoding now correctly accepts mixed data types (text/numbers) without blocking the "Submit" button or showing validation errors.
-
----
+*   **Row-Wise Aggregation:** Compute subject-level scores across multiple selected items (e.g., psychometric scales, survey batteries, or multi-column coalescing).
+*   **Supported Methods:** Mean, Sum, Median, Min, Max, Range, IQR, SD, Variance, Coefficient of Variation, Geometric Mean, Product, Count Valid, Count Missing, Proportion Valid, First Non-Missing (`dplyr::coalesce`), and Custom Row Functions (`function(x) ...`).
+*   **Output Flexibility:** Append the new score to the full dataset (`mutate`) or output only the new variable (`transmute`), with optional `na.rm = TRUE`.
 
 ### 🛡️ Universal Features
-*   **Live Preview:** All plugins include a data preview window that shows the result of the operation on the first 50 rows, allowing you to verify logic before processing the full dataset.
-*   **Non-Destructive:** By default, operations create new variables or new objects, preserving your original data unless you explicitly choose to overwrite.
+*   **Live Data Preview:** All three plugins include a `Preview data` panel (limited to 50 rows) to verify results before modifying or saving objects.
+*   **Non-Destructive by Default:** Saves outputs into new workspace objects (`data_tr`, `data_rec`, `data_score`) unless you explicitly choose to overwrite.
 *   **Internationalization:** Fully localized interface available in:
-    *   🇺🇸 English (Default)
-    *   🇪🇸 Spanish (`es`)
-    *   🇫🇷 French (`fr`)
-    *   🇩🇪 German (`de`)
-    *   🇧🇷 Portuguese (Brazil) (`pt_BR`)
+    *   🇺🇸 **English** (Default)
+    *   🇪🇸 **Spanish** (`es`)
+    *   🇫🇷 **French** (`fr`)
+    *   🇩🇪 **German** (`de`)
+    *   🇧🇷 **Portuguese (Brazil)** (`pt_BR`)
+
+---
 
 ## 📦 Installation
 
-This plugin is not yet on CRAN. To install it, use the `remotes` or `devtools` package in RKWard.
+### Option 1: From R-Universe (Recommended)
+Run the following in the RKWard R Console:
 
-1.  **Open RKWard**.
-2.  **Run the following command** in the R Console:
+```R
+install.packages(
+  "rk.data.wrangling",
+  repos = c("https://alfcano.r-universe.dev", "https://cloud.r-project.org")
+)
+```
 
-    ```R
-    # If you don't have remotes installed:
-    # install.packages("remotes")
-    
-    local({
-      require(remotes)
-      install_github("AlfCano/rk.data.wrangling", force = TRUE)
-    })
-    ```
-3.  **Restart RKWard** to load the new menu entries.
+### Option 2: From GitHub (`remotes`)
+```R
+# install.packages("remotes")
+local({
+  require(remotes)
+  install_github("AlfCano/rk.data.wrangling", force = TRUE)
+})
+```
 
-## 💻 Usage
+Restart RKWard after installation to load the new menu entries.
 
-Once installed, the tools are organized under:
+---
+
+## 💻 Usage & Quick Examples
+
+Once installed, all tools are located under:
 
 **`Data` -> `Data Wrangling`**
 
-1.  **Batch Transform**
-2.  **Batch Recode**
-3.  **Create Composite Score**
+### 1. Batch Transform (Grouped Standardization)
+1. Load sample data: `data(iris)`
+2. Open **Data > Data Wrangling > Batch Transform**.
+3. Select `Sepal.Length` and `Petal.Length` in **Variables to transform**, and `Species` in **Grouping variable(s)**.
+4. In **Transformation**, choose **Standardize (`scale`)**.
+5. Click **Preview data**, then **Submit** to create `data_tr`.
+
+### 2. Batch Recode (Mapping Text Labels to `NA` and Numeric)
+1. Create a sample factor:
+   ```R
+   survey_df <- data.frame(
+     income = factor(c("12000", "18500", "N.I.U.", "Missing", "24000"))
+   )
+   ```
+2. Open **Data > Data Wrangling > Batch Recode**.
+3. Select `income` in **Variables to recode**.
+4. In **Recode Rules**: set **Input Data Type** to `Character / Factor`, and enter `N.I.U.` -> `NA` and `Missing` -> `NA` in the grid (keep **Unmatched values** as `Copy original values`).
+5. In **Output Options**: set **Output Data Type** to `Numeric / Integer` and click **Submit**.
+
+### 3. Create Composite Score (Custom Threshold Count)
+1. Create sample scale data:
+   ```R
+   test_scores <- data.frame(
+     item_1 = c(5, 2, NA, 4, 1),
+     item_2 = c(4, 3, 5, NA, 2),
+     `item 3` = c(5, NA, 4, 4, 3),
+     check.names = FALSE
+   )
+   ```
+2. Open **Data > Data Wrangling > Create Composite Score**.
+3. Select `item_1`, `item_2`, and `item 3`.
+4. In **Settings**, choose **Custom row function...** and enter:
+   ```r
+   function(x) sum(x >= 4, na.rm = TRUE)
+   ```
+5. Click **Preview data** (`3, 0, 2, 2, 0`), name the new variable `items_high`, and click **Submit**.
+
+---
 
 ## 🛠️ Dependencies
 
-This plugin relies on the following R packages:
-*   `dplyr` (Core logic)
-*   `rkwarddev` (Plugin generation)
+*   `dplyr` (and `tidyselect`, installed alongside `dplyr`)
+*   `rkwarddev` (only required if regenerating plugin XML/JS from `source/`)
 
-#### Troubleshooting: Errors installing `devtools` or missing binary dependencies (Windows)
+#### Troubleshooting (Windows): Missing Binary Dependencies
+If package installation on Windows attempts source compilation and fails due to an older bundled R version in RKWard:
 
-If you encounter errors mentioning "non-zero exit status", "namespace is already loaded", or requirements for compilation (compiling from source) when installing packages, it is likely because the R version bundled with RKWard is older than the current CRAN standard.
+1. Download and install the latest version of R from [CRAN](https://cloud.r-project.org/).
+2. Open RKWard, go to **Settings**, and run the **"Installation Checker"** (or configure the R backend path).
+3. Point RKWard to the newly installed R version to use current pre-compiled CRAN and R-Universe binaries.
 
-**Workaround:**
-Until a new, more recent version of R (current bundled version is 4.3.3) is packaged into the RKWard executable, these issues will persist. To fix this:
-
-1.  Download and install the latest version of R (e.g., 4.5.2 or newer) from [CRAN](https://cloud.r-project.org/).
-2.  Open RKWard and go to the **Settings** (or Preferences) menu.
-3.  Run the **"Installation Checker"**.
-4.  Point RKWard to the newly installed R version.
-
-This "two-step" setup (similar to how RStudio operates) ensures you have access to the latest pre-compiled binaries, avoiding the need for RTools and manual compilation.
+---
 
 ## ✍️ Author & License
 
-*   **Author:** Alfonso Cano (<alfonso.cano@correo.buap.mx>)
+*   **Author:** Alfonso Cano Robles (<alfonso.cano@correo.buap.mx>)
 *   **Assisted by:** Gemini, a large language model from Google.
 *   **License:** GPL (>= 3)
