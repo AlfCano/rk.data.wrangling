@@ -1,0 +1,62 @@
+<!DOCTYPE rkhelp >
+<document>
+	<!--
+		this code was generated using the rkwarddev package.
+	perhaps don't make changes here, but in the rkwarddev script instead!
+	-->
+	<title>
+		Factor to Numeric
+	</title>
+	<summary>
+		Extract numeric values from factor levels in bulk using stringr without high RAM overhead.
+	</summary>
+	<usage>
+	</usage>
+	<!--
+		<section id="sct_EDITORDE" title="EDIT OR DELETE ME">
+			EDIT OR DELETE ME
+		</section>
+	-->
+	<settings>
+		<caption id="tab_VrblSlct" />
+		<setting id="df_f2n">
+		</setting>
+		<setting id="vars_f2n">
+		</setting>
+		<caption id="tab_PrsngRls" />
+		<setting id="mode_f2n">
+		</setting>
+		<setting id="use_delim_f2n">
+		</setting>
+		<setting id="delim_stop_f2n">
+		</setting>
+		<setting id="delim_join_f2n">
+		</setting>
+		<setting id="clean_sep_f2n">
+		</setting>
+		<setting id="allow_neg_f2n">
+		</setting>
+		<setting id="zero_pat_f2n">
+		</setting>
+		<setting id="na_pat_f2n">
+		</setting>
+		<caption id="tab_OtptOptn" />
+		<setting id="out_type_f2n">
+		</setting>
+		<setting id="suffix_f2n">
+		</setting>
+		<setting id="save_f2n">
+		</setting>
+	</settings>
+	<!--
+		<related>
+			<ul>
+				<li>
+					<link href="rkward://rhelp/..." />
+				</li>
+			</ul>
+		</related>
+	-->
+	<technical>
+	</technical>
+</document>

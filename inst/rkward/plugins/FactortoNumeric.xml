@@ -1,0 +1,72 @@
+<!DOCTYPE rkplugin >
+<document>
+	<!--
+		this code was generated using the rkwarddev package.
+	perhaps don't make changes here, but in the rkwarddev script instead!
+	-->
+	<code file="FactortoNumeric.js" />
+	<help file="FactortoNumeric.rkh" />
+	<!--
+		<dependencies>
+		</dependencies>
+	-->
+	<logic>
+		<convert id="conv_f2n_all" sources="mode_f2n.string" mode="equals" standard="all" />
+		<connect governor="df_f2n.available" client="sel_f2n.root" />
+		<connect governor="use_delim_f2n.state" client="delim_stop_f2n.enabled" />
+		<connect governor="conv_f2n_all" client="delim_join_f2n.enabled" />
+	</logic>
+	<dialog label="Factor to Numeric">
+		<tabbook>
+			<tab label="Variable Selection" id="tab_VrblSlct">
+				<row id="row_c222D22FC2">
+					<column id="clm_vrslctrds2">
+						<varselector id="sel_f2n" />
+					</column>
+					<column id="clm_vrs2D22FC2">
+						<varslot id="df_f2n" label="Data frame" source="sel_f2n" classes="data.frame" required="true" />
+						<varslot id="vars_f2n" label="Factor / Character variables to parse" source="sel_f2n" required="true" multi="true" />
+						<stretch />
+					</column>
+				</row>
+			</tab>
+			<tab label="Parsing Rules" id="tab_PrsngRls">
+				<column id="clm_d2NEMF1910">
+					<dropdown id="mode_f2n" label="Numeric Extraction Match">
+						<option label="First numeric match (e.g. '1910 (2000 PUMS)' -&gt; 1910)" value="first" checked="true" />
+						<option label="Last numeric match (e.g. '1915-1924' -&gt; 1924)" value="last" />
+						<option label="Extract ALL numbers &amp; join into text column" value="all" />
+					</dropdown>
+					<row id="row_chckb2L1S2">
+						<checkbox id="use_delim_f2n" label="Limit extraction until a stop delimiter" value="1" />
+						<input label="Stop delimiter (e.g. '(' or type a space)" id="delim_stop_f2n" initial="(" />
+					</row>
+					<input label="Join separator (for 'Extract ALL' mode)" id="delim_join_f2n" initial="," />
+					<checkbox id="clean_sep_f2n" label="Clean thousand commas &amp; currency symbols (e.g. $175,000 -&gt; 175000)" value="1" checked="true" />
+					<checkbox id="allow_neg_f2n" label="Allow negative signs (-)" value="1" checked="true" />
+					<input label="Regex pattern mapped to 0 (optional, leave empty to disable)" id="zero_pat_f2n" initial="Less than 1|less than one year" />
+					<input label="Regex pattern mapped to NA (optional, e.g. Missing|Refused|999)" id="na_pat_f2n" />
+					<stretch />
+				</column>
+			</tab>
+			<tab label="Output Options" id="tab_OtptOptn">
+				<column id="clm_d2OIHRAMND">
+					<dropdown id="out_type_f2n" label="Output data type">
+						<option label="Integer (as.integer - Half RAM)" value="integer" checked="true" />
+						<option label="Numeric / Double (as.numeric)" value="numeric" />
+						<option label="Character (required for 'Extract ALL' joined output)" value="character" />
+					</dropdown>
+					<input label="Suffix (leave empty to overwrite original)" id="suffix_f2n" initial="_num" />
+					<stretch />
+					<preview label="Preview data" id="preview_f2n" mode="data" />
+					<text id="txt_iNP50ORA">
+						<i>
+							Note: Preview limited to working columns (old &amp; new) and 50 rows. Operates only on factor levels() to protect RAM.
+						</i>
+					</text>
+					<saveobject label="Save result object" checkable="true" checked="true" initial="data_num" id="save_f2n" />
+				</column>
+			</tab>
+		</tabbook>
+	</dialog>
+</document>
