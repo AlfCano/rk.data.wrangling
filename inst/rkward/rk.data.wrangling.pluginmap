@@ -12,16 +12,22 @@
 		this code was generated using the rkwarddev package.
 	perhaps don't make changes here, but in the rkwarddev script instead!
 	-->
-	<!--
-		<dependencies>
-		</dependencies>
-	-->
+	<dependencies
+		R_min_version="3.5.0"
+	>
+		<package
+			name="dplyr"
+		/>
+		<package
+			name="stringr"
+		/>
+	</dependencies>
 	<about
 		name="rk.data.wrangling"
-		shortinfo="A suite of plugins for modern data manipulation using 'dplyr'. Includes batch transformations, recoding multiple variables, and creating composite scores."
-		longinfo="A suite of plugins for modern data manipulation using 'dplyr'. Includes batch transformations, recoding multiple variables, and creating composite scores."
-		version="0.1.8"
-		releasedate="2026-12-20"
+		shortinfo="A suite of plugins for modern data manipulation using 'dplyr' and 'stringr'. Includes batch transformations, recoding, composite scores, and memory-safe factor-to-numeric parsing."
+		longinfo="A suite of plugins for modern data manipulation using 'dplyr' and 'stringr'. Includes batch transformations, recoding, composite scores, and memory-safe factor-to-numeric parsing."
+		version="0.2.0"
+		releasedate="2026-12-30"
 		url="https://github.com/AlfCano/rk.data.wrangling"
 		license="GPL (&gt;= 3)"
 	>
@@ -51,6 +57,13 @@
 			label="Create Composite Score"
 			type="standard"
 			file="plugins/CreateCompositeScore.xml"
+		>
+		</component>
+		<component
+			id="cmp_BatchTransformFactortNmrc"
+			label="Factor to Numeric"
+			type="standard"
+			file="plugins/FactortoNumeric.xml"
 		>
 		</component>
 		<component
@@ -85,6 +98,19 @@
 			>
 				<entry
 					component="cmp_BatchTransformCrtCmpstScr"
+				/>
+			</menu>
+		</menu>
+		<menu
+			id="data"
+			label="Data"
+		>
+			<menu
+				id="DataWrangling"
+				label="Data Wrangling"
+			>
+				<entry
+					component="cmp_BatchTransformFactortNmrc"
 				/>
 			</menu>
 		</menu>

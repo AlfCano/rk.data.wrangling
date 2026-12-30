@@ -11,21 +11,19 @@
 		</dependencies>
 	-->
 	<logic>
-		<!--
-			<convert id="!edit!" sources="!edit!" mode="equals" standard="!edit!" />
-		-->
-		<!--
-			<connect governor="!edit!.state" client="!edit!.enabled" />
-		-->
+		<convert id="conv_rc_spec" sources="rad_else_mode.string" mode="equals" standard="specific" />
+		<connect governor="df_rc.available" client="sel_rc.root" />
+		<connect governor="conv_rc_spec" client="inp_else_custom.enabled" />
 	</logic>
 	<dialog label="Batch Recode Variables">
 		<tabbook>
 			<tab label="Variable Selection" id="tab_VrblSlct">
-				<row id="row_clmndclmVV">
+				<row id="row_clmndcDVDV">
 					<column id="clm_vrslctrdsl">
 						<varselector id="sel_rc" />
 					</column>
-					<column id="clm_vrsltdvrsV">
+					<column id="clm_vrsltddfDV">
+						<varslot id="df_rc" label="Data frame" source="sel_rc" classes="data.frame" required="true" />
 						<varslot id="vars_rc" label="Variables to recode" source="sel_rc" required="true" multi="true" />
 						<stretch />
 					</column>
@@ -74,7 +72,7 @@
 					<preview label="Preview data" id="preview_rc" mode="data" />
 					<text id="txt_iNtPrv50">
 						<i>
-							Note: Preview limited to the first selected variable and 50 rows.
+							Note: Preview limited to working columns (old &amp; new) and 50 rows.
 						</i>
 					</text>
 					<saveobject label="Save result object" checkable="true" checked="true" initial="data_rec" id="save_rc" />

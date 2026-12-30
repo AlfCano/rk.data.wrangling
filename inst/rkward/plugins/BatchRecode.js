@@ -17,7 +17,11 @@ function preview(){
         });
     }
 
-    function getDfName(raw_vars_string) {
+    function getDfName(raw_vars_string, df_slot_id) {
+        if (df_slot_id) {
+            var df_val = getValue(df_slot_id);
+            if (df_val && df_val !== "") return df_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("[[") > -1) {
@@ -32,18 +36,10 @@ function preview(){
       var vars = getCol("vars_rc");
       if (vars.length === 0) return;
 
-      // Aplicar backticks a todas las variables para evitar errores con símbolos como $
       var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
-
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
       var raw_vars = getValue("vars_rc");
-      var df_name = getDfName(raw_vars);
-      var input_df = df_name;
-
-      
-      echo("require(dplyr)\n");
-      safe_vars = safe_vars.slice(0, 1);
-      input_df = df_name + " %>% head(50)";
-      
+      var df_name = getDfName(raw_vars, "df_rc");
 
       var in_type = getValue("type_rc_in");
       var out_type = getValue("type_rc_out");
@@ -51,7 +47,6 @@ function preview(){
       var as_fac = getValue("as_factor_rc");
       var else_mode = getValue("rad_else_mode");
       var else_custom = getValue("inp_else_custom");
-      var save_name = getValue("save_rc");
 
       var olds = getList("matrix_rules.0");
       var news = getList("matrix_rules.1");
@@ -67,7 +62,6 @@ function preview(){
              if (!is_na_lhs && !lhs.startsWith("\"") && !lhs.startsWith("\'")) lhs = "\"" + lhs + "\"";
           }
 
-          // CORRECCIÓN: Si entra como caracter, el valor intermedio DEBE ser caracter para que coincida con el default
           if (in_type == "character" || out_type == "character") {
              if (rhs === "NA") rhs = "NA_character_";
              var is_na_rhs = (rhs === "NA_character_" || rhs === "NA_real_" || rhs === "NA_integer_");
@@ -81,16 +75,11 @@ function preview(){
       }
 
       if (else_mode == "copy") {
-          if (in_type == "character") {
-             args.push(".default = as.character(.)");
-          } else {
-             args.push(".default = .");
-          }
-      }
-      else if (else_mode == "na") {
+          if (in_type == "character") args.push(".default = as.character(.)");
+          else args.push(".default = .");
+      } else if (else_mode == "na") {
           args.push(".default = " + ((in_type == "character" || out_type == "character") ? "NA_character_" : "NA_real_"));
-      }
-      else if (else_mode == "specific") {
+      } else if (else_mode == "specific") {
           var def_val = else_custom;
           if ((in_type == "character" || out_type == "character") && def_val != "NA" && def_val != "NA_character_" && !def_val.startsWith("\"")) {
               def_val = "\"" + def_val + "\"";
@@ -100,15 +89,9 @@ function preview(){
 
       var match_args = args.join(", ");
       var name_arg = (suffix == "") ? "" : ", .names = \"{.col}" + suffix + "\"";
-
-      var input_wrapper = ".";
-      if (in_type == "character") {
-          input_wrapper = "as.character(.)";
-      }
-
+      var input_wrapper = (in_type == "character") ? "as.character(.)" : ".";
       var func_call = "dplyr::case_match(" + input_wrapper + ", " + match_args + ")";
 
-      // CORRECCIÓN FINAL: Forzar conversión según el output deseado
       if (out_type == "numeric") {
           func_call = "suppressWarnings(as.numeric(" + func_call + "))";
       } else if (as_fac == "1") {
@@ -118,7 +101,15 @@ function preview(){
       var final_formula = "~ { .res <- " + func_call + "; attr(.res, \"label\") <- attr(., \"label\"); attr(.res, \".rk.meta\") <- attr(., \".rk.meta\"); .res }";
 
       
-      echo("preview_data <- " + input_df + " %>% dplyr::mutate(dplyr::across(c(" + safe_vars.join(", ") + "), " + final_formula + name_arg + "))\n");
+      echo("prev_df <- utils::head(" + df_name + "[, c(" + quoted_vars.join(", ") + "), drop = FALSE], 50)\n");
+      if (suffix === "") {
+          echo("prev_orig <- prev_df\n");
+          echo("names(prev_orig) <- paste0(names(prev_orig), '_old')\n");
+          echo("prev_new <- prev_df %>% dplyr::mutate(dplyr::across(c(" + safe_vars.join(", ") + "), " + final_formula + "))\n");
+          echo("preview_data <- as.data.frame(cbind(prev_orig, prev_new))\n");
+      } else {
+          echo("preview_data <- as.data.frame(prev_df %>% dplyr::mutate(dplyr::across(c(" + safe_vars.join(", ") + "), " + final_formula + name_arg + ")))\n");
+      }
       
 }
 
@@ -151,7 +142,11 @@ function calculate(is_preview){
         });
     }
 
-    function getDfName(raw_vars_string) {
+    function getDfName(raw_vars_string, df_slot_id) {
+        if (df_slot_id) {
+            var df_val = getValue(df_slot_id);
+            if (df_val && df_val !== "") return df_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("[[") > -1) {
@@ -166,14 +161,10 @@ function calculate(is_preview){
       var vars = getCol("vars_rc");
       if (vars.length === 0) return;
 
-      // Aplicar backticks a todas las variables para evitar errores con símbolos como $
       var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
-
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
       var raw_vars = getValue("vars_rc");
-      var df_name = getDfName(raw_vars);
-      var input_df = df_name;
-
-      
+      var df_name = getDfName(raw_vars, "df_rc");
 
       var in_type = getValue("type_rc_in");
       var out_type = getValue("type_rc_out");
@@ -181,7 +172,6 @@ function calculate(is_preview){
       var as_fac = getValue("as_factor_rc");
       var else_mode = getValue("rad_else_mode");
       var else_custom = getValue("inp_else_custom");
-      var save_name = getValue("save_rc");
 
       var olds = getList("matrix_rules.0");
       var news = getList("matrix_rules.1");
@@ -197,7 +187,6 @@ function calculate(is_preview){
              if (!is_na_lhs && !lhs.startsWith("\"") && !lhs.startsWith("\'")) lhs = "\"" + lhs + "\"";
           }
 
-          // CORRECCIÓN: Si entra como caracter, el valor intermedio DEBE ser caracter para que coincida con el default
           if (in_type == "character" || out_type == "character") {
              if (rhs === "NA") rhs = "NA_character_";
              var is_na_rhs = (rhs === "NA_character_" || rhs === "NA_real_" || rhs === "NA_integer_");
@@ -211,16 +200,11 @@ function calculate(is_preview){
       }
 
       if (else_mode == "copy") {
-          if (in_type == "character") {
-             args.push(".default = as.character(.)");
-          } else {
-             args.push(".default = .");
-          }
-      }
-      else if (else_mode == "na") {
+          if (in_type == "character") args.push(".default = as.character(.)");
+          else args.push(".default = .");
+      } else if (else_mode == "na") {
           args.push(".default = " + ((in_type == "character" || out_type == "character") ? "NA_character_" : "NA_real_"));
-      }
-      else if (else_mode == "specific") {
+      } else if (else_mode == "specific") {
           var def_val = else_custom;
           if ((in_type == "character" || out_type == "character") && def_val != "NA" && def_val != "NA_character_" && !def_val.startsWith("\"")) {
               def_val = "\"" + def_val + "\"";
@@ -230,15 +214,9 @@ function calculate(is_preview){
 
       var match_args = args.join(", ");
       var name_arg = (suffix == "") ? "" : ", .names = \"{.col}" + suffix + "\"";
-
-      var input_wrapper = ".";
-      if (in_type == "character") {
-          input_wrapper = "as.character(.)";
-      }
-
+      var input_wrapper = (in_type == "character") ? "as.character(.)" : ".";
       var func_call = "dplyr::case_match(" + input_wrapper + ", " + match_args + ")";
 
-      // CORRECCIÓN FINAL: Forzar conversión según el output deseado
       if (out_type == "numeric") {
           func_call = "suppressWarnings(as.numeric(" + func_call + "))";
       } else if (as_fac == "1") {
@@ -248,7 +226,7 @@ function calculate(is_preview){
       var final_formula = "~ { .res <- " + func_call + "; attr(.res, \"label\") <- attr(., \"label\"); attr(.res, \".rk.meta\") <- attr(., \".rk.meta\"); .res }";
 
       
-      echo("data_rec <- " + input_df + " %>% dplyr::mutate(dplyr::across(c(" + safe_vars.join(", ") + "), " + final_formula + name_arg + "))\n");
+      echo("data_rec <- " + df_name + " %>% dplyr::mutate(dplyr::across(c(" + safe_vars.join(", ") + "), " + final_formula + name_arg + "))\n");
       
 }
 

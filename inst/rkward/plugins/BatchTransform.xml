@@ -11,21 +11,19 @@
 		</dependencies>
 	-->
 	<logic>
-		<!--
-			<convert id="!edit!" sources="!edit!" mode="equals" standard="!edit!" />
-		-->
-		<!--
-			<connect governor="!edit!.state" client="!edit!.enabled" />
-		-->
+		<convert id="conv_tr_cust" sources="func_tr.string" mode="equals" standard="custom" />
+		<connect governor="df_tr.available" client="sel_tr.root" />
+		<connect governor="conv_tr_cust" client="func_cust.enabled" />
 	</logic>
 	<dialog label="Batch Transform Variables">
 		<tabbook>
 			<tab label="Variable Selection" id="tab_VrblSlct">
-				<row id="row_cVGCGCGOVG">
+				<row id="row_cDVGCGCGOD">
 					<column id="clm_vrslctrdsl">
 						<varselector id="sel_tr" />
 					</column>
-					<column id="clm_vrsVGCGCGO">
+					<column id="clm_vrDVGCGCGO">
+						<varslot id="df_tr" label="Data frame" source="sel_tr" classes="data.frame" required="true" />
 						<varslot id="vars_tr" label="Variables to transform" source="sel_tr" required="true" multi="true" />
 						<stretch />
 						<frame label="Grouped Calculation" id="frm_GrpdClcl">
@@ -81,12 +79,12 @@
 					<preview label="Preview data" id="preview_tr" mode="data" />
 					<text id="txt_iNP50WA5">
 						<i>
-							Note: Preview limited to the first selected variable and 50 rows.
+							Note: Preview limited to working columns (old &amp; new) and 50 rows.
 							<br>
 								<b>
 									Warning:
 								</b>
-								Aggregation functions (sum, mean) in preview will only reflect the 50 sampled rows, not the full dataset.
+								Aggregation functions (sum, mean) in preview will only reflect the 50 sampled rows.
 							</br>
 						</i>
 					</text>

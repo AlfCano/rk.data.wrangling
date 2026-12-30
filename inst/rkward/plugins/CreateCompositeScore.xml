@@ -12,16 +12,18 @@
 	-->
 	<logic>
 		<convert id="cp_is_custom" sources="method_cp.string" mode="equals" standard="custom" />
+		<connect governor="df_cp.available" client="sel_cp.root" />
 		<connect governor="cp_is_custom" client="frm_cp_cust.visible" />
 	</logic>
 	<dialog label="Create Composite Score">
 		<tabbook>
 			<tab label="Variable Selection" id="tab_VrblSlct">
-				<row id="row_clmndclmII">
+				<row id="row_clmndcDIDI">
 					<column id="clm_vrslctrdsl">
 						<varselector id="sel_cp" />
 					</column>
-					<column id="clm_vrsltdvrsI">
+					<column id="clm_vrsltddfDI">
+						<varslot id="df_cp" label="Data frame" source="sel_cp" classes="data.frame" required="true" />
 						<varslot id="vars_cp" label="Items to aggregate" source="sel_cp" required="true" multi="true" />
 						<stretch />
 					</column>
@@ -75,7 +77,7 @@
 					<preview label="Preview data" id="preview_cp" mode="data" />
 					<text id="txt_iNtPrv50">
 						<i>
-							Note: Preview limited to 50 rows.
+							Note: Preview limited to working columns (items &amp; score) and 50 rows.
 						</i>
 					</text>
 					<saveobject label="Save result as" checkable="true" checked="true" initial="data_score" id="save_cp" />

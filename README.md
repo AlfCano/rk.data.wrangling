@@ -1,14 +1,22 @@
 # rk.data.wrangling: Tidy Data Manipulation for RKWard
 
-![Version](https://img.shields.io/badge/Version-0.1.8-blue.svg)
+![Version](https://img.shields.io/badge/Version-0.2.0-blue.svg)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 ![RKWard](https://img.shields.io/badge/Platform-RKWard-green)
 [![R Linter](https://github.com/AlfCano/rk.data.wrangling/actions/workflows/lintr.yml/badge.svg)](https://github.com/AlfCano/rk.data.wrangling/actions/workflows/lintr.yml)
 ![AI Gemini](https://img.shields.io/badge/AI-Gemini-4285F4?logo=googlegemini&logoColor=white)
 
-**rk.data.wrangling** brings modern, tidy data manipulation workflows to the RKWard GUI. Powered by `dplyr`, it enables users to perform batch transformations, multi-variable recoding, and row-wise composite scoring through intuitive point-and-click dialogs—generating clean, standard `dplyr` code without requiring manual scripting.
+**rk.data.wrangling** brings modern, tidy data manipulation workflows to the RKWard GUI. Powered by `dplyr` and `stringr`, it enables users to perform batch transformations, multi-variable recoding, row-wise composite scoring, and memory-safe factor-to-numeric parsing through intuitive point-and-click dialogs—generating clean, standard R code without requiring manual scripting.
 
 ---
+
+## 🚀 What's New in Version 0.2.0
+
+*   **New Component — Factor to Numeric:** Bulk-extracts numbers from factor/character columns via `{stringr}` by parsing strictly on `levels(x)` (or `unique()` for character) and mapping back via integer indices—avoiding full-column string coercion on multi-million-row datasets. Supports *First* / *Last* / *Extract ALL & join* modes, optional stop delimiters, comma/`$` cleaning, negative signs, custom regex rules for `0` and `NA`, and `integer` (half RAM) / `numeric` / `character` outputs while keeping `label` and `.rk.meta`.
+*   **Auto-Focus Data Frame Selection:** Added a `Data frame` varslot with `rk.XML.logic` auto-focus across all four plugins so variable selectors automatically display only the columns of the selected dataset.
+*   **Column-Filtered 50-Row Previews:** Redesigned previews across all four tools to subset `head(df[, working_cols], 50)` *before* computing, displaying only old and new working columns (even when overwriting in place).
+*   **Batch Transform Dependency Fix:** Added `require(dplyr)` to the *Batch Transform* skeleton (`js = list(require = "dplyr")`) to fix missing `%>%` pipe errors on fresh R sessions, and added `stringr` to package dependencies.
+*   **Updated Translations:** Added Spanish, French, German, and Brazilian Portuguese translations for *Factor to Numeric*, Auto-Focus, and updated preview notes.
 
 ## 🚀 What's New in Version 0.1.8
 
@@ -51,9 +59,15 @@
 *   **Supported Methods:** Mean, Sum, Median, Min, Max, Range, IQR, SD, Variance, Coefficient of Variation, Geometric Mean, Product, Count Valid, Count Missing, Proportion Valid, First Non-Missing (`dplyr::coalesce`), and Custom Row Functions (`function(x) ...`).
 *   **Output Flexibility:** Append the new score to the full dataset (`mutate`) or output only the new variable (`transmute`), with optional `na.rm = TRUE`.
 
+### 4. Factor to Numeric
+*   **Memory-Safe `levels()` Engine:** Evaluates `{stringr}` patterns only on unique `levels(x)` (or `unique()` strings), making it safe for multi-million-row census/survey datasets.
+*   **Flexible Extraction:** Extract the **First** match, **Last** match, or **Extract ALL numbers & join** into a delimited text column, with an optional **stop delimiter** (e.g., `(` or space).
+*   **Domain-Aware Cleaning:** Strips thousand commas and `$` symbols (`$175,000**` -> `175000`), allows negative numbers, and maps custom regex labels to `0` (e.g., `Less than 1|less than one year`) or `NA` (e.g., `Missing|Refused|999`).
+*   **RAM-Friendly Output:** Outputs `integer` (half RAM), `numeric`, or `character`, preserving `.rk.meta` and `label` attributes.
+
 ### 🛡️ Universal Features
-*   **Live Data Preview:** All three plugins include a `Preview data` panel (limited to 50 rows) to verify results before modifying or saving objects.
-*   **Non-Destructive by Default:** Saves outputs into new workspace objects (`data_tr`, `data_rec`, `data_score`) unless you explicitly choose to overwrite.
+*   **Auto-Focus & Live Preview:** All four plugins auto-focus on the selected `Data frame` and include a `Preview data` panel limited to 50 rows and working columns only (old & new).
+*   **Non-Destructive by Default:** Saves outputs into new workspace objects (`data_tr`, `data_rec`, `data_score`, `data_num`) unless you explicitly choose to overwrite.
 *   **Internationalization:** Fully localized interface available in:
     *   🇺🇸 **English** (Default)
     *   🇪🇸 **Spanish** (`es`)
@@ -131,11 +145,27 @@ Once installed, all tools are located under:
    ```
 5. Click **Preview data** (`3, 0, 2, 2, 0`), name the new variable `items_high`, and click **Submit**.
 
+### 4. Factor to Numeric (Bulk Census / Survey Cleanup)
+1. Create a messy labeled factor dataset:
+   ```R
+   census_df <- data.frame(
+     age     = factor(c("Less than 1 year old", "25", "90 (90+ in 1980)", "Missing")),
+     yrimmig = factor(c("N/A", "1910 (2000 PUMS: 1910 or earlier)", "2018", "2019")),
+     incwage = factor(c("N/A", "top code: $175,000**", "45000", "Missing"))
+   )
+   ```
+
+2. Open **Data > Data Wrangling > Factor to Numeric**.
+3. Select `census_df` as **Data frame**, then select `age`, `yrimmig`, and `incwage`.
+4. Keep the defaults (*First numeric match*, *Clean thousand commas & currency symbols*, *Regex mapped to 0*: `Less than 1|less than one year`, *Integer* output).
+5. Click **Preview data** (`0, 25, 90, NA` | `NA, 1910, 2018, 2019` | `NA, 175000, 45000, NA`), then click **Submit**.
+
 ---
 
 ## 🛠️ Dependencies
 
 *   `dplyr` (and `tidyselect`, installed alongside `dplyr`)
+*   `stringr` (used for memory-safe regex parsing in *Factor to Numeric*)
 *   `rkwarddev` (only required if regenerating plugin XML/JS from `source/`)
 
 #### Troubleshooting (Windows): Missing Binary Dependencies

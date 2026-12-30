@@ -17,7 +17,11 @@ function preview(){
         });
     }
 
-    function getDfName(raw_vars_string) {
+    function getDfName(raw_vars_string, df_slot_id) {
+        if (df_slot_id) {
+            var df_val = getValue(df_slot_id);
+            if (df_val && df_val !== "") return df_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("[[") > -1) {
@@ -32,17 +36,12 @@ function preview(){
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
       var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
       var raw_vars = getValue("vars_cp");
-      var df_name = getDfName(raw_vars);
-      var input_df = df_name;
-
-      
-      echo("require(dplyr)\n");
-      input_df = df_name + " %>% head(50)";
-      
+      var df_name = getDfName(raw_vars, "df_cp");
 
       var method = getValue("method_cp");
-      var newname = getValue("name_cp");
+      var newname = getValue("name_cp").trim();
       var safe_newname = "\`" + newname + "\`";
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
@@ -79,7 +78,8 @@ function preview(){
       }
 
       
-      echo("preview_data <- " + input_df + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\n");
+      echo("prev_df <- utils::head(" + df_name + "[, c(" + quoted_vars.join(", ") + "), drop = FALSE], 50)\n");
+      echo("preview_data <- as.data.frame(prev_df %>% dplyr::mutate(" + safe_newname + " = " + calc_code + "))\n");
       
 }
 
@@ -112,7 +112,11 @@ function calculate(is_preview){
         });
     }
 
-    function getDfName(raw_vars_string) {
+    function getDfName(raw_vars_string, df_slot_id) {
+        if (df_slot_id) {
+            var df_val = getValue(df_slot_id);
+            if (df_val && df_val !== "") return df_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("[[") > -1) {
@@ -127,14 +131,12 @@ function calculate(is_preview){
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
       var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
       var raw_vars = getValue("vars_cp");
-      var df_name = getDfName(raw_vars);
-      var input_df = df_name;
-
-      
+      var df_name = getDfName(raw_vars, "df_cp");
 
       var method = getValue("method_cp");
-      var newname = getValue("name_cp");
+      var newname = getValue("name_cp").trim();
       var safe_newname = "\`" + newname + "\`";
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
@@ -172,9 +174,9 @@ function calculate(is_preview){
 
       
       if (append == "1") {
-          echo("data_score <- " + input_df + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\n");
+          echo("data_score <- " + df_name + " %>% dplyr::mutate(" + safe_newname + " = " + calc_code + ")\n");
       } else {
-          echo("data_score <- " + input_df + " %>% dplyr::transmute(" + safe_newname + " = " + calc_code + ")\n");
+          echo("data_score <- " + df_name + " %>% dplyr::transmute(" + safe_newname + " = " + calc_code + ")\n");
       }
       
 }

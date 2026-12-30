@@ -17,7 +17,11 @@ function preview(){
         });
     }
 
-    function getDfName(raw_vars_string) {
+    function getDfName(raw_vars_string, df_slot_id) {
+        if (df_slot_id) {
+            var df_val = getValue(df_slot_id);
+            if (df_val && df_val !== "") return df_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("[[") > -1) {
@@ -32,16 +36,9 @@ function preview(){
       var vars = getCol("vars_tr");
       if (vars.length === 0) return;
       var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
       var raw_vars = getValue("vars_tr");
-      var df_name = getDfName(raw_vars);
-      var input_df = df_name;
-
-      
-      echo("require(dplyr)\n");
-      // Mantenemos solo la primera variable para el preview
-      safe_vars = safe_vars.slice(0, 1);
-      input_df = df_name + " %>% head(50)";
-      
+      var df_name = getDfName(raw_vars, "df_tr");
 
       var func = getValue("func_tr");
       var func_cust = getValue("func_cust");
@@ -54,7 +51,8 @@ function preview(){
       var group_start = "";
       var group_end = "";
       if (groups.length > 0) {
-          group_start = " %>% dplyr::group_by(" + groups.join(", ") + ")";
+          var safe_groups = groups.map(function(g) { return "\`" + g + "\`"; });
+          group_start = " %>% dplyr::group_by(" + safe_groups.join(", ") + ")";
           group_end = " %>% dplyr::ungroup()";
       }
 
@@ -70,15 +68,28 @@ function preview(){
       }
       var name_arg = (naming == "") ? "" : ", .names = \"" + naming + "\"";
 
-      // AQUÍ ESTÁ LA CORRECCIÓN: Usamos fn_call, dplyr_verb, group_start y group_end
       
-      echo("preview_data <- " + input_df + group_start + " %>% dplyr::" + dplyr_verb + "(dplyr::across(c(" + safe_vars.join(", ") + "), " + fn_call + name_arg + "))" + group_end + "\n");
+      var all_cols = groups.concat(vars).filter(function(v, i, a) { return a.indexOf(v) === i; });
+      var quoted_all = all_cols.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
+      echo("prev_df <- utils::head(" + df_name + "[, c(" + quoted_all.join(", ") + "), drop = FALSE], 50)\n");
+      if (naming === "") {
+          echo("prev_orig <- prev_df[, c(" + quoted_vars.join(", ") + "), drop = FALSE]\n");
+          echo("names(prev_orig) <- paste0(names(prev_orig), '_old')\n");
+          echo("prev_new <- prev_df" + group_start + " %>% dplyr::" + dplyr_verb + "(dplyr::across(c(" + safe_vars.join(", ") + "), " + fn_call + "))" + group_end + "\n");
+          echo("preview_data <- as.data.frame(cbind(prev_orig, prev_new))\n");
+      } else {
+          echo("preview_data <- as.data.frame(prev_df" + group_start + " %>% dplyr::" + dplyr_verb + "(dplyr::across(c(" + safe_vars.join(", ") + "), " + fn_call + name_arg + "))" + group_end + ")\n");
+      }
       
 }
 
 function preprocess(is_preview){
 	// add requirements etc. here
-
+	if(is_preview) {
+		echo("if(!base::require(dplyr)){stop(" + i18n("Preview not available, because package dplyr is not installed or cannot be loaded.") + ")}\n");
+	} else {
+		echo("require(dplyr)\n");
+	}
 }
 
 function calculate(is_preview){
@@ -101,7 +112,11 @@ function calculate(is_preview){
         });
     }
 
-    function getDfName(raw_vars_string) {
+    function getDfName(raw_vars_string, df_slot_id) {
+        if (df_slot_id) {
+            var df_val = getValue(df_slot_id);
+            if (df_val && df_val !== "") return df_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("[[") > -1) {
@@ -116,11 +131,9 @@ function calculate(is_preview){
       var vars = getCol("vars_tr");
       if (vars.length === 0) return;
       var safe_vars = vars.map(function(v) { return "\`" + v + "\`"; });
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; });
       var raw_vars = getValue("vars_tr");
-      var df_name = getDfName(raw_vars);
-      var input_df = df_name;
-
-      
+      var df_name = getDfName(raw_vars, "df_tr");
 
       var func = getValue("func_tr");
       var func_cust = getValue("func_cust");
@@ -133,7 +146,8 @@ function calculate(is_preview){
       var group_start = "";
       var group_end = "";
       if (groups.length > 0) {
-          group_start = " %>% dplyr::group_by(" + groups.join(", ") + ")";
+          var safe_groups = groups.map(function(g) { return "\`" + g + "\`"; });
+          group_start = " %>% dplyr::group_by(" + safe_groups.join(", ") + ")";
           group_end = " %>% dplyr::ungroup()";
       }
 
@@ -149,9 +163,8 @@ function calculate(is_preview){
       }
       var name_arg = (naming == "") ? "" : ", .names = \"" + naming + "\"";
 
-      // AQUÍ ESTÁ LA CORRECCIÓN: Usamos fn_call, dplyr_verb, group_start y group_end
       
-      echo("data_tr <- " + input_df + group_start + " %>% dplyr::" + dplyr_verb + "(dplyr::across(c(" + safe_vars.join(", ") + "), " + fn_call + name_arg + "))" + group_end + "\n");
+      echo("data_tr <- " + df_name + group_start + " %>% dplyr::" + dplyr_verb + "(dplyr::across(c(" + safe_vars.join(", ") + "), " + fn_call + name_arg + "))" + group_end + "\n");
       
 }
 

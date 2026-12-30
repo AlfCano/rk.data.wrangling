@@ -1,16 +1,19 @@
 Package: rk.data.wrangling
 Type: Package
-Title: A suite of plugins for modern data manipulation using 'dplyr'.
-        Includes batch transformations, recoding multiple variables,
-        and creating composite scores.
-Version: 0.1.8
-Date: 2026-12-20
+Title: A suite of plugins for modern data manipulation using 'dplyr'
+        and 'stringr'. Includes batch transformations, recoding,
+        composite scores, and memory-safe factor-to-numeric parsing.
+Version: 0.2.0
+Date: 2026-12-30
 Author: Alfonso Cano
 Maintainer: Alfonso Cano <alfonso.cano@correo.buap.mx>
+Depends: R (>= 3.5.0)
+Suggests: dplyr, stringr
 Enhances: rkward
 Description: A suite of plugins for modern data manipulation using
-        'dplyr'. Includes batch transformations, recoding multiple
-        variables, and creating composite scores.
+        'dplyr' and 'stringr'. Includes batch transformations,
+        recoding, composite scores, and memory-safe factor-to-numeric
+        parsing.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyLoad: yes

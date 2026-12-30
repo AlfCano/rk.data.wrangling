@@ -19,6 +19,8 @@
 	-->
 	<settings>
 		<caption id="tab_VrblSlct" />
+		<setting id="df_rc">
+		</setting>
 		<setting id="vars_rc">
 		</setting>
 		<caption id="tab_RecodRls" />

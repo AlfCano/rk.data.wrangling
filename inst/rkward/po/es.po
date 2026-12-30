@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: rk.data.wrangling 0.1.8\n"
+"Project-Id-Version: rk.data.wrangling 0.2.0\n"
 "Report-Msgid-Bugs-To: https://mail.kde.org/mailman/listinfo/kde-i18n-doc\n"
 "POT-Creation-Date: 2026-01-05 12:00+0000\n"
 "PO-Revision-Date: 2026-01-05 12:00+0000\n"
@@ -296,3 +296,84 @@ msgstr "<i>Ejemplos: <code>function(x) sum(x >= 4, na.rm = TRUE)</code> o <code>
 
 msgid "Calculate row-wise scores (Mean/Sum/Custom) from multiple variables."
 msgstr "Calcular puntuaciones por fila (Media/Suma/Personalizada) de múltiples variables."
+
+# --- ACTUALIZAR (reemplazar equivalentes de v0.1.8 si existen) ---
+msgid "A suite of plugins for modern data manipulation using 'dplyr' and 'stringr'. Includes batch transformations, recoding, composite scoring, and memory-safe factor-to-numeric parsing."
+msgstr "Un conjunto de complementos para la manipulación moderna de datos usando 'dplyr' y 'stringr'. Incluye transformaciones por lotes, recodificación, puntajes compuestos y conversión segura de factores a numérico."
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows.<br><b>Warning:</b> Aggregation functions (sum, mean) in preview will only reflect the 50 sampled rows.</i>"
+msgstr "<i>Nota: Vista previa limitada a las columnas de trabajo (anteriores y nuevas) y 50 filas.<br><b>Advertencia:</b> Las funciones de agregación (suma, media) en la vista previa solo reflejarán las 50 filas muestreadas.</i>"
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows.</i>"
+msgstr "<i>Nota: Vista previa limitada a las columnas de trabajo (anteriores y nuevas) y 50 filas.</i>"
+
+msgid "<i>Note: Preview limited to working columns (items & score) and 50 rows.</i>"
+msgstr "<i>Nota: Vista previa limitada a las columnas de trabajo (ítems y puntaje) y 50 filas.</i>"
+
+# --- NUEVAS CADENAS v0.2.0 (Auto-Focus + Factor to Numeric) ---
+msgid "Data frame"
+msgstr "Data frame (tabla de datos)"
+
+msgid "Factor to Numeric"
+msgstr "Factor a numérico"
+
+msgid "Factor / Character variables to parse"
+msgstr "Variables factor / texto a convertir"
+
+msgid "Parsing Rules"
+msgstr "Reglas de extracción"
+
+msgid "Numeric Extraction Match"
+msgstr "Coincidencia numérica a extraer"
+
+msgid "First numeric match (e.g. '1910 (2000 PUMS)' -> 1910)"
+msgstr "Primera coincidencia numérica (ej. '1910 (2000 PUMS)' -> 1910)"
+
+msgid "Last numeric match (e.g. '1915-1924' -> 1924)"
+msgstr "Última coincidencia numérica (ej. '1915-1924' -> 1924)"
+
+msgid "Extract ALL numbers & join into text column"
+msgstr "Extraer TODOS los números y unirlos en una columna de texto"
+
+msgid "Limit extraction until a stop delimiter"
+msgstr "Limitar extracción hasta un delimitador de parada"
+
+msgid "Stop delimiter (e.g. '(' or type a space)"
+msgstr "Delimitador de parada (ej. '(' o escriba un espacio)"
+
+msgid "Join separator (for 'Extract ALL' mode)"
+msgstr "Separador de unión (para modo 'Extraer TODOS')"
+
+msgid "Clean thousand commas & currency symbols (e.g. $175,000 -> 175000)"
+msgstr "Limpiar comas de miles y símbolos de moneda (ej. $175,000 -> 175000)"
+
+msgid "Allow negative signs (-)"
+msgstr "Permitir signos negativos (-)"
+
+msgid "Regex pattern mapped to 0 (optional, leave empty to disable)"
+msgstr "Patrón regex asignado a 0 (opcional, dejar vacío para desactivar)"
+
+msgid "Regex pattern mapped to NA (optional, e.g. Missing|Refused|999)"
+msgstr "Patrón regex asignado a NA (opcional, ej. Missing|Refused|999)"
+
+msgid "Output data type"
+msgstr "Tipo de dato de salida"
+
+msgid "Integer (as.integer - Half RAM)"
+msgstr "Entero (as.integer - Mitad de RAM)"
+
+msgid "Numeric / Double (as.numeric)"
+msgstr "Numérico / Decimal (as.numeric)"
+
+msgid "Character (required for 'Extract ALL' joined output)"
+msgstr "Texto (obligatorio para salida unida de 'Extraer TODOS')"
+
+msgid "Suffix (leave empty to overwrite original)"
+msgstr "Sufijo (dejar vacío para sobrescribir original)"
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows. Operates only on factor levels() to protect RAM.</i>"
+msgstr "<i>Nota: Vista previa limitada a las columnas de trabajo (anteriores y nuevas) y 50 filas. Opera solo sobre levels() para proteger la RAM.</i>"
+
+msgid "Extract numeric values from factor levels in bulk using stringr without high RAM overhead."
+msgstr "Extrae valores numéricos desde los niveles de factores por lotes usando stringr sin alto consumo de RAM."
+

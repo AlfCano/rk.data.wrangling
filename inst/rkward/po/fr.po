@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: rk.data.wrangling 0.1.8\n"
+"Project-Id-Version: rk.data.wrangling 0.2.0\n"
 "Report-Msgid-Bugs-To: https://mail.kde.org/mailman/listinfo/kde-i18n-doc\n"
 "POT-Creation-Date: 2026-01-05 12:00+0000\n"
 "PO-Revision-Date: 2026-01-05 12:00+0000\n"
@@ -294,3 +294,84 @@ msgstr "<i>Exemples : <code>function(x) sum(x >= 4, na.rm = TRUE)</code> ou <cod
 
 msgid "Calculate row-wise scores (Mean/Sum/Custom) from multiple variables."
 msgstr "Calculer des scores par ligne (Moyenne/Somme/Personnalisé) à partir de plusieurs variables."
+
+# --- ACTUALIZAR ---
+msgid "A suite of plugins for modern data manipulation using 'dplyr' and 'stringr'. Includes batch transformations, recoding, composite scoring, and memory-safe factor-to-numeric parsing."
+msgstr "Une suite de greffons pour la manipulation moderne de données avec 'dplyr' et 'stringr'. Inclut des transformations par lot, le recodage, le calcul de scores composites et la conversion sûre de facteurs en numérique."
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows.<br><b>Warning:</b> Aggregation functions (sum, mean) in preview will only reflect the 50 sampled rows.</i>"
+msgstr "<i>Note : Aperçu limité aux colonnes de travail (anciennes et nouvelles) et à 50 lignes.<br><b>Avertissement :</b> Les fonctions d'agrégation (somme, moyenne) dans l'aperçu ne refléteront que les 50 lignes échantillonnées.</i>"
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows.</i>"
+msgstr "<i>Note : Aperçu limité aux colonnes de travail (anciennes et nouvelles) et à 50 lignes.</i>"
+
+msgid "<i>Note: Preview limited to working columns (items & score) and 50 rows.</i>"
+msgstr "<i>Note : Aperçu limité aux colonnes de travail (items et score) et à 50 lignes.</i>"
+
+# --- NUEVAS CADENAS v0.2.0 ---
+msgid "Data frame"
+msgstr "Tableau de données (data frame)"
+
+msgid "Factor to Numeric"
+msgstr "Facteur vers numérique"
+
+msgid "Factor / Character variables to parse"
+msgstr "Variables facteur / texte à analyser"
+
+msgid "Parsing Rules"
+msgstr "Règles d'extraction"
+
+msgid "Numeric Extraction Match"
+msgstr "Correspondance numérique à extraire"
+
+msgid "First numeric match (e.g. '1910 (2000 PUMS)' -> 1910)"
+msgstr "Première occurrence numérique (ex. '1910 (2000 PUMS)' -> 1910)"
+
+msgid "Last numeric match (e.g. '1915-1924' -> 1924)"
+msgstr "Dernière occurrence numérique (ex. '1915-1924' -> 1924)"
+
+msgid "Extract ALL numbers & join into text column"
+msgstr "Extraire TOUS les nombres et les joindre en colonne texte"
+
+msgid "Limit extraction until a stop delimiter"
+msgstr "Limiter l'extraction jusqu'à un délimiteur d'arrêt"
+
+msgid "Stop delimiter (e.g. '(' or type a space)"
+msgstr "Délimiteur d'arrêt (ex. '(' ou saisir un espace)"
+
+msgid "Join separator (for 'Extract ALL' mode)"
+msgstr "Séparateur de jonction (mode 'Extraire TOUS')"
+
+msgid "Clean thousand commas & currency symbols (e.g. $175,000 -> 175000)"
+msgstr "Nettoyer virgules de milliers et symboles monétaires (ex. $175,000 -> 175000)"
+
+msgid "Allow negative signs (-)"
+msgstr "Autoriser les signes négatifs (-)"
+
+msgid "Regex pattern mapped to 0 (optional, leave empty to disable)"
+msgstr "Motif regex mappé vers 0 (optionnel, laisser vide pour désactiver)"
+
+msgid "Regex pattern mapped to NA (optional, e.g. Missing|Refused|999)"
+msgstr "Motif regex mappé vers NA (optionnel, ex. Missing|Refused|999)"
+
+msgid "Output data type"
+msgstr "Type de données de sortie"
+
+msgid "Integer (as.integer - Half RAM)"
+msgstr "Entier (as.integer - Moitié de RAM)"
+
+msgid "Numeric / Double (as.numeric)"
+msgstr "Numérique / Réel (as.numeric)"
+
+msgid "Character (required for 'Extract ALL' joined output)"
+msgstr "Texte (requis pour la sortie jointe 'Extraire TOUS')"
+
+msgid "Suffix (leave empty to overwrite original)"
+msgstr "Suffixe (laisser vide pour écraser l'original)"
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows. Operates only on factor levels() to protect RAM.</i>"
+msgstr "<i>Note : Aperçu limité aux colonnes de travail (anciennes et nouvelles) et à 50 lignes. Opère uniquement sur levels() pour préserver la RAM.</i>"
+
+msgid "Extract numeric values from factor levels in bulk using stringr without high RAM overhead."
+msgstr "Extrait des valeurs numériques depuis les niveaux de facteurs en lot avec stringr sans surcharge mémoire."
+

@@ -19,6 +19,8 @@
 	-->
 	<settings>
 		<caption id="tab_VrblSlct" />
+		<setting id="df_cp">
+		</setting>
 		<setting id="vars_cp">
 		</setting>
 		<caption id="tab_Settings" />
